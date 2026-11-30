@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyMate — MVP</title>
+<style>
+  :root{
+    --teal:#0F4C5C; --teal-2:#2A9D8F; --pale:#EEF5F6; --line:#D6E4E7; --ink:#1B2B34; --muted:#5B6B73;
+    --orange:#F28C28; --orange-pale:#FDEBD9; --red:#C0392B; --white:#fff; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#E4ECEE}
+  .wrap{display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:24px;flex-wrap:wrap}
+  .phone{width:400px;max-width:100%;min-height:780px;background:var(--white);border-radius:28px;box-shadow:0 10px 40px rgba(15,76,92,.18);overflow:hidden;display:flex;flex-direction:column;position:relative}
+  header.app{background:var(--teal);color:#fff;padding:16px 18px 14px}
+  header.app .row{display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:800;font-size:22px;letter-spacing:.2px}
+  .logo span{color:var(--orange)}
+  .role{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+  .role button{border:0;background:transparent;color:#fff;font-size:12px;padding:6px 10px;border-radius:999px;cursor:pointer}
+  .role button.on{background:#fff;color:var(--teal);font-weight:700}
+  .tag{font-size:12px;opacity:.85;margin-top:4px}
+  main{flex:1;overflow:auto;padding:14px 16px 90px}
+  nav.tabs{position:absolute;bottom:0;left:0;right:0;display:flex;border-top:1px solid var(--line);background:#fff}
+  nav.tabs button{flex:1;border:0;background:#fff;padding:10px 4px 12px;font-size:11.5px;color:var(--muted);cursor:pointer}
+  nav.tabs button .ic{display:block;font-size:18px;margin-bottom:2px}
+  nav.tabs button.on{color:var(--teal);font-weight:700}
+  h2{font-size:17px;margin:4px 0 10px}
+  h3{font-size:14px;margin:14px 0 8px}
+  label.f{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+  select,textarea,input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;color:var(--ink);font-family:inherit}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 11px;font-size:12.5px;cursor:pointer}
+  .chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .card{background:var(--pale);border-radius:var(--radius);padding:12px 13px;margin:10px 0}
+  .card.white{background:#fff;border:1px solid var(--line)}
+  .tutor{display:flex;gap:11px}
+  .ava{width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+  .ava.o{background:var(--orange)}
+  .t-name{font-weight:700;font-size:14.5px}
+  .t-meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .badge{display:inline-block;background:var(--orange-pale);color:#8A4B12;border-radius:6px;padding:3px 7px;font-size:11.5px;font-weight:600;margin-top:6px}
+  .badge.g{background:#DDF1EE;color:#1B6B61}
+  .price{margin-left:auto;text-align:right;font-weight:800;color:var(--teal);white-space:nowrap}
+  .price small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+  .btn{border:0;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+  .btn.o{background:var(--orange)}
+  .btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+  .btn.sm{padding:7px 10px;font-size:12.5px}
+  .btn.full{width:100%;margin-top:10px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .muted{color:var(--muted);font-size:12.5px}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:13.5px}
+  .status{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;display:inline-block}
+  .s-hold{background:#FFF4D6;color:#7A5B00}.s-done{background:#DDF1EE;color:#1B6B61}.s-wait{background:#E3ECF7;color:#1F4E79}.s-ref{background:#F7E1DE;color:#8E2A1F}
+  .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .overlay{position:absolute;inset:0;background:rgba(10,30,36,.45);display:none;align-items:flex-end;z-index:5}
+  .overlay.on{display:flex}
+  .sheet{background:#fff;width:100%;max-height:88%;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 22px}
+  .sheet .x{float:right;border:0;background:var(--pale);border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:16px}
+  .slots{display:flex;gap:6px;flex-wrap:wrap}
+  .slot{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:12.5px;cursor:pointer;background:#fff}
+  .slot.on{border-color:var(--orange);background:var(--orange-pale);font-weight:700}
+  .sum{display:flex;justify-content:space-between;font-size:13.5px;margin:5px 0}
+  .sum.t{font-weight:800;font-size:15px;border-top:1px solid var(--line);padding-top:7px}
+  .check{display:flex;gap:8px;font-size:13px;align-items:flex-start;margin-top:10px}
+  .toast{position:absolute;left:16px;right:16px;bottom:80px;background:var(--ink);color:#fff;padding:11px 13px;border-radius:12px;font-size:13px;opacity:0;transform:translateY(10px);transition:.25s;z-index:9;pointer-events:none}
+  .toast.on{opacity:1;transform:none}
+  .stars button{border:0;background:none;font-size:26px;cursor:pointer;color:#C9D4D7;padding:0 2px}
+  .stars button.on{color:var(--orange)}
+  .big{font-size:26px;font-weight:800;color:var(--teal)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .panel{width:380px;max-width:100%;background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(15,76,92,.12);padding:18px}
+  .panel h2{margin-top:0}
+  .kpi{background:var(--pale);border-radius:12px;padding:10px 12px}
+  .kpi .v{font-size:22px;font-weight:800;color:var(--teal)}
+  .kpi .l{font-size:11.5px;color:var(--muted)}
+  .kpi.goal .v{color:var(--orange)}
+  .bar{height:8px;background:#E3ECEE;border-radius:99px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:var(--teal-2)}
+  .note{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.45}
+  table.log{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
+  table.log td{border-bottom:1px solid var(--line);padding:4px 2px}
+  @media (max-width:860px){.panel{width:400px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone">
+    <header class="app">
+      <div class="row">
+        <div class="logo">Study<span>Mate</span></div>
+        <div class="role" role="tablist" aria-label="Режим">
+          <button id="roleS" class="on" onclick="setRole('student')">Студент</button>
+          <button id="roleT" onclick="setRole('tutor')">Тьютор</button>
+        </div>
+      </div>
+      <div class="tag" id="hello">Привіт, Максиме! Знайди того, хто нещодавно був на твоєму місці.</div>
+    </header>
+    <main id="view"></main>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="overlay" id="ov"><div class="sheet" id="sheet"></div></div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <aside class="panel" id="panel"></aside>
+</div>
+
+<script>
+// ---------------- Демо-дані (вигадані) ----------------
+const UNIS = ["ХНУРЕ", "ХПІ", "ХНУ ім. Каразіна"];
+const TEACHERS = {
+  "Дискретна математика": { "ХНУРЕ": ["доц. Коваленко І. М.", "проф. Мельник О. В."], "ХПІ": ["доц. Шевчук Т. А."], "ХНУ ім. Каразіна": ["доц. Бойко Н. С."] },
+  "Основи програмування": { "ХНУРЕ": ["ст. викл. Ткаченко Д. О.", "доц. Савченко Л. П."], "ХПІ": ["доц. Руденко В. І."], "ХНУ ім. Каразіна": ["ст. викл. Литвин А. Ю."] },
+  "Вища математика": { "ХНУРЕ": ["доц. Кравчук Р. Г."], "ХПІ": ["проф. Олійник С. М."], "ХНУ ім. Каразіна": ["доц. Поліщук І. В."] },
+  "Фізика": { "ХНУРЕ": ["доц. Захарченко О. О."], "ХПІ": ["доц. Гончар В. В."], "ХНУ ім. Каразіна": ["доц. Мороз К. Д."] },
+};
+const SUBJECTS = Object.keys(TEACHERS);
+const TUTORS = [
+  { id: 1, name: "Анна Литвин", course: 3, uni: "ХНУРЕ", rating: 4.9, reviews: 37, base: 260, en: false,
+    bio: "Пояснюю на прикладах з життя. Дискретку склала на 96, люблю графи.",
+    took: [{ s: "Дискретна математика", t: "доц. Коваленко І. М.", g: 96, y: 2025 }, { s: "Вища математика", t: "доц. Кравчук Р. Г.", g: 91, y: 2025 }] },
+  { id: 2, name: "Олег Петренко", course: 4, uni: "ХНУРЕ", rating: 4.8, reviews: 52, base: 300, en: true,
+    bio: "Senior-студент, стажувався в IT-компанії. Допоможу зрозуміти С++ і підготуватися до захисту лаб.",
+    took: [{ s: "Основи програмування", t: "ст. викл. Ткаченко Д. О.", g: 98, y: 2024 }, { s: "Дискретна математика", t: "проф. Мельник О. В.", g: 90, y: 2024 }] },
+  { id: 3, name: "Софія Гринь", course: 2, uni: "ХНУРЕ", rating: 4.7, reviews: 14, base: 200, en: false,
+    bio: "Минулого року сама боялася дискретки — тепер знаю, на що звертає увагу викладачка.",
+    took: [{ s: "Дискретна математика", t: "доц. Коваленко І. М.", g: 92, y: 2025 }] },
+  { id: 4, name: "Денис Кузьменко", course: 3, uni: "ХНУРЕ", rating: 4.6, reviews: 21, base: 220, en: false,
+    bio: "Фізика без зубріння: розбираю задачі з торішніх модулів.",
+    took: [{ s: "Фізика", t: "доц. Захарченко О. О.", g: 93, y: 2025 }, { s: "Вища математика", t: "доц. Кравчук Р. Г.", g: 90, y: 2025 }] },
+  { id: 5, name: "Марія Сидоренко", course: 4, uni: "ХПІ", rating: 4.9, reviews: 44, base: 280, en: true,
+    bio: "Математика онлайн для студентів будь-якого ЗВО. Can explain in English.",
+    took: [{ s: "Вища математика", t: "проф. Олійник С. М.", g: 99, y: 2024 }, { s: "Дискретна математика", t: "доц. Шевчук Т. А.", g: 95, y: 2024 }] },
+  { id: 6, name: "Ілля Бондар", course: 3, uni: "ХНУ ім. Каразіна", rating: 4.5, reviews: 9, base: 190, en: false,
+    bio: "Python і основи алгоритмів простою мовою.",
+    took: [{ s: "Основи програмування", t: "ст. викл. Литвин А. Ю.", g: 94, y: 2025 }] },
+  { id: 7, name: "Вікторія Ковальчук", course: 3, uni: "ХНУРЕ", rating: 4.8, reviews: 26, base: 240, en: false,
+    bio: "Допоможу з лабами з програмування: пояснюю хід розв’язку, а не даю готовий код.",
+    took: [{ s: "Основи програмування", t: "доц. Савченко Л. П.", g: 95, y: 2025 }, { s: "Основи програмування", t: "ст. викл. Ткаченко Д. О.", g: 92, y: 2025 }] },
+];
+const FORMATS = {
+  ind: { label: "Індивідуально · 60 хв", k: 1 },
+  grp: { label: "Група до 5 осіб · 90 хв", k: 0.5 },
+  mic: { label: "Мікросесія · 15 хв", k: 0.3 },
+};
+const COMMISSION = 0.15;
+const STUDENT = "Максим Бондар";
+
+// ---------------- Стан ----------------
+const seed = () => ({
+  role: "student", tab: "search",
+  q: { uni: "ХНУРЕ", subj: "Дискретна математика", teacher: "доц. Коваленко І. М.", fmt: "ind", en: false },
+  sessions: [],
+  hours: 1, // години «обміну знаннями»
+  pro: false,
+  events: { searches: 0, views: 0 },
+  // історичні сесії інших демо-студентів для панелі метрик
+  history: [
+    { st: "Студент 1", tutor: 1, price: 260, rating: 5, repeat: true }, { st: "Студент 1", tutor: 1, price: 130, rating: 5 },
+    { st: "Студент 2", tutor: 3, price: 200, rating: 4 }, { st: "Студент 3", tutor: 2, price: 300, rating: 5 },
+    { st: "Студент 3", tutor: 2, price: 90, rating: 5 }, { st: "Студент 4", tutor: 5, price: 280, rating: 5 },
+    { st: "Студент 5", tutor: 7, price: 240, rating: 4 }, { st: "Студент 6", tutor: 4, price: 110, rating: 5 },
+  ],
+  guaranteeUsed: 0,
+});
+let S;
+try { S = JSON.parse(localStorage.getItem("studymate_mvp")) || seed(); } catch (e) { S = seed(); }
+const save = () => { try { localStorage.setItem("studymate_mvp", JSON.stringify(S)); } catch (e) {} };
+
+// ---------------- Утиліти ----------------
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (v) => Math.round(v).toLocaleString("uk-UA") + " грн";
+const initials = (n) => n.split(" ").map((x) => x[0]).join("");
+const priceOf = (t, fmt) => Math.round(t.base * FORMATS[fmt].k / 10) * 10;
+function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("on"), 2600); }
+function openSheet(html) { $("sheet").innerHTML = '<button class="x" aria-label="Закрити" onclick="closeSheet()">✕</button>' + html; $("ov").classList.add("on"); }
+function closeSheet() { $("ov").classList.remove("on"); }
+function slots() {
+  const out = [], d = new Date();
+  const days = ["нд", "пн", "вт", "ср", "чт", "пт", "сб"];
+  for (let i = 1; i <= 3; i++) { const x = new Date(d); x.setDate(d.getDate() + i);
+    ["17:00", "19:00", "21:00"].forEach((h) => out.push(`${days[x.getDay()]} ${x.getDate()}.${String(x.getMonth() + 1).padStart(2, "0")}, ${h}`)); }
+  return out;
+}
+
+// ---------------- Рендер ----------------
+function setRole(r) { S.role = r; S.tab = r === "student" ? "search" : "tdash"; save(); render(); }
+function setTab(t) { S.tab = t; save(); render(); }
+function render() {
+  $("roleS").classList.toggle("on", S.role === "student");
+  $("roleT").classList.toggle("on", S.role === "tutor");
+  $("hello").textContent = S.role === "student" ? "Привіт, Максиме! Знайди того, хто нещодавно був на твоєму місці." : "Привіт, Анно! Твої учні та заробіток.";
+  const tabs = S.role === "student"
+    ? [["search", "🔍", "Пошук"], ["my", "📅", "Мої сесії"], ["swap", "🔁", "Обмін знаннями"]]
+    : [["tdash", "📊", "Огляд"], ["tbook", "📥", "Бронювання"], ["tpro", "⭐", "Тьютор Pro"]];
+  $("tabs").innerHTML = tabs.map(([k, ic, l]) => `<button class="${S.tab === k ? "on" : ""}" onclick="setTab('${k}')"><span class="ic">${ic}</span>${l}</button>`).join("");
+  ({ search: vSearch, my: vMy, swap: vSwap, tdash: vTDash, tbook: vTBook, tpro: vTPro }[S.tab] || vSearch)();
+  renderPanel();
+}
+
+function vSearch() {
+  const q = S.q;
+  const teachers = (TEACHERS[q.subj] && TEACHERS[q.subj][q.uni]) || [];
+  if (!teachers.includes(q.teacher)) q.teacher = teachers[0] || "";
+  let list = TUTORS.filter((t) => t.took.some((x) => x.s === q.subj));
+  if (q.en) list = list.filter((t) => t.en);
+  list = list.map((t) => { const same = t.took.find((x) => x.s === q.subj && x.t === q.teacher);
+      const anyUni = t.uni === q.uni; return { t, same, anyUni, score: (same ? 100 : 0) + (anyUni ? 20 : 0) + t.rating * 10 }; })
+    .sort((a, b) => b.score - a.score);
+  $("view").innerHTML = `
+    <h2>Знайти тьютора</h2>
+    <label class="f" for="uni">Університет</label>
+    <select id="uni" onchange="S.q.uni=this.value;S.events.searches++;save();render()">${UNIS.map((u) => `<option ${u === q.uni ? "selected" : ""}>${u}</option>`).join("")}</select>
+    <label class="f" for="subj">Предмет</label>
+    <select id="subj" onchange="S.q.subj=this.value;S.events.searches++;save();render()">${SUBJECTS.map((u) => `<option ${u === q.subj ? "selected" : ""}>${u}</option>`).join("")}</select>
+    <label class="f" for="teach">Твій викладач</label>
+    <select id="teach" onchange="S.q.teacher=this.value;S.events.searches++;save();render()">${teachers.map((u) => `<option ${u === q.teacher ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>
+    <div class="chips" role="group" aria-label="Формат">
+      ${Object.entries(FORMATS).map(([k, f]) => `<button class="chip ${q.fmt === k ? "on" : ""}" onclick="S.q.fmt='${k}';save();render()">${f.label}</button>`).join("")}
+      <button class="chip ${q.en ? "on" : ""}" onclick="S.q.en=!S.q.en;save();render()">🇬🇧 English</button>
+    </div>
+    <h3>${list.length ? `Знайдено тьюторів: ${list.length}` : ""}</h3>
+    ${list.length ? list.map(({ t, same, anyUni }) => `
+      <div class="card white">
+        <div class="tutor">
+          <div class="ava ${same ? "o" : ""}">${initials(t.name)}</div>
+          <div>
+            <div class="t-name">${esc(t.name)}</div>
+            <div class="t-meta">${t.course} курс · ${esc(t.uni)} · ★ ${t.rating} (${t.reviews})</div>
+            ${same ? `<span class="badge">Складав(ла) у вашого викладача · ${same.g} балів</span>` : anyUni ? `<span class="badge g">Ваш університет</span>` : `<span class="badge g">Онлайн, інший ЗВО</span>`}
+          </div>
+          <div class="price">${money(priceOf(t, q.fmt))}<small>${FORMATS[q.fmt].label.split(" · ")[1]}</small></div>
+        </div>
+        <button class="btn sm full" onclick="openTutor(${t.id})">Обрати</button>
+      </div>`).join("") : `<div class="empty">Поки немає тьюторів з цього предмета.<br>Залиш запит — ми знайдемо тьютора протягом 2 годин.</div>`}
+  `;
+}
+
+let booking = null;
+function openTutor(id) {
+  const t = TUTORS.find((x) => x.id === id);
+  S.events.views++; save(); renderPanel();
+  booking = { tutor: id, fmt: S.q.fmt, slot: null, ok: false, useHour: false, question: "" };
+  drawBooking();
+}
+function drawBooking() {
+  const t = TUTORS.find((x) => x.id === booking.tutor), price = priceOf(t, booking.fmt);
+  const pay = booking.useHour ? 0 : price;
+  openSheet(`
+    <div class="tutor" style="margin-top:4px"><div class="ava o">${initials(t.name)}</div>
+      <div><div class="t-name">${esc(t.name)}</div><div class="t-meta">${t.course} курс · ${esc(t.uni)} · ★ ${t.rating} (${t.reviews} відгуків)</div></div></div>
+    <p class="muted" style="margin:10px 0">${esc(t.bio)}</p>
+    <div class="card"><b style="font-size:13px">Складав(ла):</b>
+      ${t.took.map((x) => `<div class="t-meta">• ${esc(x.s)} — ${esc(x.t)}, ${x.g} балів (${x.y})</div>`).join("")}</div>
+    <h3>Формат</h3>
+    <div class="chips">${Object.entries(FORMATS).map(([k, f]) => `<button class="chip ${booking.fmt === k ? "on" : ""}" onclick="booking.fmt='${k}';drawBooking()">${f.label}</button>`).join("")}</div>
+    <h3>Час</h3>
+    <div class="slots">${slots().map((s) => `<button class="slot ${booking.slot === s ? "on" : ""}" onclick="booking.slot='${s}';drawBooking()">${s}</button>`).join("")}</div>
+    <h3>Анонімне запитання тьютору (необов’язково)</h3>
+    <textarea id="qst" rows="2" placeholder="Наприклад: не розумію, як будувати таблицю істинності" oninput="booking.question=this.value">${esc(booking.question)}</textarea>
+    <div class="card" style="margin-top:12px">
+      <div class="sum"><span>Сесія</span><span>${money(price)}</span></div>
+      ${S.hours >= 1 ? `<label class="check"><input type="checkbox" ${booking.useHour ? "checked" : ""} onchange="booking.useHour=this.checked;drawBooking()"> Оплатити 1 годиною «обміну знаннями» (у вас ${S.hours} год)</label>` : ""}
+      <div class="sum t"><span>До сплати</span><span>${money(pay)}</span></div>
+      <div class="muted">🔒 Кошти утримуються платформою і переходять тьютору лише після того, як ви підтвердите сесію.</div>
+    </div>
+    <label class="check"><input type="checkbox" ${booking.ok ? "checked" : ""} onchange="booking.ok=this.checked;drawBooking()"> Я погоджуюсь з правилом «поясни, а не зроби»: тьютор пояснює хід розв’язання, а роботу я виконую сам(а).</label>
+    <button id="payBtn" class="btn o full" ${booking.slot && booking.ok ? "" : "disabled"} onclick="pay()">${pay ? "Оплатити " + money(pay) + " (демо)" : "Забронювати за 1 год обміну"}</button>
+    <p class="note">Демо: реальна оплата не здійснюється.</p>`);
+}
+function pay() {
+  const t = TUTORS.find((x) => x.id === booking.tutor), price = priceOf(t, booking.fmt);
+  if (booking.useHour) S.hours -= 1;
+  S.sessions.unshift({ id: Date.now(), tutor: t.id, subj: S.q.subj, teacher: S.q.teacher, fmt: booking.fmt, slot: booking.slot,
+    price: booking.useHour ? 0 : price, swap: booking.useHour, status: "hold", rating: null, question: booking.question, free: false });
+  save(); closeSheet(); S.tab = "my"; render();
+  toast(booking.useHour ? "Сесію заброньовано за години обміну знаннями" : "Оплачено. Кошти утримуються до завершення сесії");
+}
+
+function vMy() {
+  const st = { hold: ["s-hold", "Оплачено · кошти утримуються"], held: ["s-wait", "Сесія відбулася · підтвердіть"], done: ["s-done", "Завершено · кошти передано тьютору"], ref: ["s-ref", "Скасовано · кошти повернено"] };
+  $("view").innerHTML = `<h2>Мої сесії</h2>` + (S.sessions.length ? S.sessions.map((s) => {
+    const t = TUTORS.find((x) => x.id === s.tutor);
+    return `<div class="card white">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(s.subj)}</b><span class="status ${st[s.status][0]}">${st[s.status][1]}</span></div>
+      <div class="t-meta">${esc(t.name)} · ${FORMATS[s.fmt].label} · ${esc(s.slot)}</div>
+      <div class="t-meta">${s.free ? "Безкоштовна повторна сесія (гарантія розуміння)" : s.swap ? "Оплачено годиною обміну знаннями" : "Сума: " + money(s.price)}</div>
+      ${s.status === "hold" ? `<div class="row2"><button class="btn sm" onclick="startSession(${s.id})">▶ Провести сесію (демо)</button><button class="btn sm ghost" onclick="cancelS(${s.id})">Скасувати</button></div>` : ""}
+      ${s.status === "held" ? `<div class="row2"><button class="btn sm" onclick="confirmS(${s.id})">✓ Все зрозуміло</button><button class="btn sm o" onclick="guarantee(${s.id})">Тема незрозуміла — гарантія</button></div>` : ""}
+      ${s.status === "done" && s.rating ? `<div class="t-meta">Ваша оцінка: ${"★".repeat(s.rating)} · Чат з тьютором відкритий ще 24 год</div>` : ""}
+    </div>`; }).join("") : `<div class="empty">Тут з’являться ваші сесії.<br><br><button class="btn" onclick="setTab('search')">Знайти тьютора</button></div>`);
+}
+function startSession(id) { const s = S.sessions.find((x) => x.id === id); s.status = "held"; save(); render(); toast("Сесія відбулася (демо). Підтвердіть результат"); }
+function cancelS(id) { const s = S.sessions.find((x) => x.id === id); s.status = "ref"; if (s.swap) S.hours += 1; save(); render(); toast("Сесію скасовано, кошти повернено"); }
+function confirmS(id) {
+  openSheet(`<h2>Оцініть сесію</h2><p class="muted">Після оцінки кошти буде передано тьютору.</p>
+    <div class="stars" id="stars">${[1, 2, 3, 4, 5].map((i) => `<button aria-label="${i}" onclick="rate(${id},${i})">★</button>`).join("")}</div>`);
+}
+function rate(id, r) { const s = S.sessions.find((x) => x.id === id); s.status = "done"; s.rating = r; save(); closeSheet(); render(); toast("Дякуємо! Кошти передано тьютору"); }
+function guarantee(id) {
+  const s = S.sessions.find((x) => x.id === id); s.status = "done"; s.rating = s.rating || null; S.guaranteeUsed++;
+  S.sessions.unshift({ ...s, id: Date.now(), status: "hold", price: 0, free: true, swap: false, rating: null });
+  save(); render(); toast("Гарантія розуміння: повторну сесію заброньовано безкоштовно");
+}
+
+function vSwap() {
+  $("view").innerHTML = `<h2>Обмін знаннями</h2>
+    <div class="card"><div class="muted">Баланс годин</div><div class="big">${S.hours} год</div>
+      <div class="muted">Пояснюй іншим те, в чому ти сильний, і отримуй години на свої складні предмети. Сервісний збір платформи — 20 грн за годину.</div></div>
+    <h3>Я можу пояснити</h3>
+    <select id="canSubj">${SUBJECTS.map((s) => `<option>${s}</option>`).join("")}</select>
+    <button class="btn full" onclick="earnHour()">Провести сесію за обміном (демо, +1 год)</button>
+    <p class="note">Години можна використати під час бронювання будь-якої сесії: позначте «Оплатити 1 годиною обміну знаннями».</p>`;
+}
+function earnHour() { S.hours += 1; save(); render(); toast("+1 година обміну знаннями"); }
+
+// ---------------- Режим тьютора (Анна) ----------------
+const ANNA = 1;
+function vTDash() {
+  const mine = S.sessions.filter((s) => s.tutor === ANNA);
+  const hold = mine.filter((s) => s.status === "hold" || s.status === "held").reduce((a, s) => a + s.price * (1 - COMMISSION), 0);
+  const paid = mine.filter((s) => s.status === "done").reduce((a, s) => a + s.price * (1 - COMMISSION), 0) + 3120;
+  $("view").innerHTML = `<h2>Огляд тьютора</h2>
+    <div class="grid2">
+      <div class="kpi"><div class="v">${money(paid)}</div><div class="l">виплачено за місяць</div></div>
+      <div class="kpi"><div class="v">${money(hold)}</div><div class="l">утримується до підтвердження</div></div>
+      <div class="kpi"><div class="v">★ 4,9</div><div class="l">рейтинг (37 відгуків)</div></div>
+      <div class="kpi"><div class="v">${S.pro ? "Pro" : "Базовий"}</div><div class="l">тариф</div></div>
+    </div>
+    <div class="card"><b>Мої предмети</b>${TUTORS[0].took.map((x) => `<div class="t-meta">• ${esc(x.s)} — ${esc(x.t)} (${x.g} балів) ✓ верифіковано</div>`).join("")}</div>
+    <p class="note">Платформа утримує комісію 15%. Виплата — автоматично після підтвердження сесії студентом.</p>`;
+}
+function vTBook() {
+  const mine = S.sessions.filter((s) => s.tutor === ANNA);
+  $("view").innerHTML = `<h2>Бронювання</h2>` + (mine.length ? mine.map((s) => `<div class="card white"><b>${esc(s.subj)}</b> · ${FORMATS[s.fmt].label}
+      <div class="t-meta">${STUDENT} · ${esc(s.slot)}</div>
+      ${s.question ? `<div class="t-meta">Запитання: «${esc(s.question)}»</div>` : ""}
+      <div class="t-meta">Ваш дохід: ${s.free ? "компенсація з фонду гарантії" : s.swap ? "1 год обміну знаннями" : money(s.price * (1 - COMMISSION))}</div></div>`).join("")
+    : `<div class="empty">Нових бронювань поки немає.<br>Перейдіть у режим «Студент» і забронюйте сесію в Анни Литвин, щоб побачити її тут.</div>`);
+}
+function vTPro() {
+  $("view").innerHTML = `<h2>Тьютор Pro</h2>
+    <div class="card"><div class="big">99 грн/міс</div>
+      <div class="t-meta">• Профіль вище в пошуку · • Групові сесії до 5 осіб · • Статистика запитів за предметами · • Сертифікат менторства</div></div>
+    <button class="btn ${S.pro ? "ghost" : "o"} full" onclick="S.pro=!S.pro;save();render();toast(S.pro?'Тьютор Pro активовано (демо)':'Тьютор Pro вимкнено')">${S.pro ? "Вимкнути Pro" : "Активувати Pro (демо)"}</button>`;
+}
+
+// ---------------- Панель метрик MVP ----------------
+function renderPanel() {
+  const mine = S.sessions.filter((s) => s.status !== "ref" && !s.free && !s.swap);
+  const all = [...S.history, ...mine.map((s) => ({ st: STUDENT, price: s.price, rating: s.rating }))];
+  const paidCnt = all.length;
+  const gmv = all.reduce((a, s) => a + s.price, 0);
+  const students = {}; all.forEach((s) => (students[s.st] = (students[s.st] || 0) + 1));
+  const stCount = Object.keys(students).length, repeat = Object.values(students).filter((v) => v >= 2).length;
+  const rated = all.filter((s) => s.rating); const avg = rated.reduce((a, s) => a + s.rating, 0) / (rated.length || 1);
+  const booked = S.sessions.filter((s) => !s.free).length;
+  const conv = S.events.views ? Math.min(100, Math.round((booked / S.events.views) * 100)) : 0;
+  const goalSessions = 30, rep = stCount ? Math.round((repeat / stCount) * 100) : 0;
+  $("panel").innerHTML = `
+    <h2>Панель метрик MVP</h2>
+    <div class="muted" style="margin-bottom:10px">Критерії успіху пілоту за один модульний цикл. Частина даних — демо-історія інших студентів.</div>
+    <div class="grid2">
+      <div class="kpi"><div class="v">${paidCnt}</div><div class="l">оплачених сесій (ціль ≥ ${goalSessions})</div><div class="bar"><i style="width:${Math.min(100, paidCnt / goalSessions * 100)}%"></i></div></div>
+      <div class="kpi"><div class="v">${rep}%</div><div class="l">повторних студентів (ціль ≥ 33%)</div><div class="bar"><i style="width:${Math.min(100, rep / 33 * 100)}%"></i></div></div>
+      <div class="kpi"><div class="v">${avg.toFixed(1).replace(".", ",")}</div><div class="l">середня оцінка (ціль ≥ 4,5)</div><div class="bar"><i style="width:${Math.min(100, avg / 4.5 * 100)}%"></i></div></div>
+      <div class="kpi"><div class="v">${conv}%</div><div class="l">конверсія перегляд → бронювання</div></div>
+      <div class="kpi goal"><div class="v">${money(gmv)}</div><div class="l">обіг (GMV)</div></div>
+      <div class="kpi goal"><div class="v">${money(gmv * COMMISSION + (S.pro ? 99 : 0))}</div><div class="l">дохід платформи (15% + Pro)</div></div>
+    </div>
+    <h3>Воронка</h3>
+    <table class="log">
+      <tr><td>Зміни фільтрів пошуку</td><td style="text-align:right">${S.events.searches}</td></tr>
+      <tr><td>Перегляди профілів тьюторів</td><td style="text-align:right">${S.events.views}</td></tr>
+      <tr><td>Бронювання</td><td style="text-align:right">${booked}</td></tr>
+      <tr><td>Використано гарантію розуміння</td><td style="text-align:right">${S.guaranteeUsed}</td></tr>
+      <tr><td>Сесій за обміном знаннями</td><td style="text-align:right">${S.sessions.filter((s) => s.swap).length}</td></tr>
+    </table>
+    <button class="btn ghost sm full" onclick="if(confirm('Скинути демо-дані?')){S=seed();save();render()}">Скинути демо-дані</button>
+    <p class="note">StudyMate MVP · навчальний прототип (ПЗ № 8, Степаненко В. В., ПЗПІ-25-6). Імена тьюторів і викладачів вигадані. Оплата імітується.</p>`;
+}
+
+render();
+</script>
+</body>
+</html>
